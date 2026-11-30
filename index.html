@@ -36,17 +36,21 @@
   .meter-cap { display: flex; justify-content: space-between; font-size: 2vh; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
 
   /* Right: details */
-  .info { flex: 1; background: #003057; padding: 4.5vh 3.5vw; display: flex; flex-direction: column; }
+  .info { flex: 1; background: #003057; color: #fff; padding: 4.5vh 3.5vw; display: flex; flex-direction: column; -webkit-transition: background 2s, color 2s; transition: background 2s, color 2s; }
+  .shade { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #04121b; opacity: 0; pointer-events: none; -webkit-transition: opacity 2s; transition: opacity 2s; }
+  .status > div { position: relative; z-index: 2; }
+  .status > .gear { position: absolute; z-index: 2; }
+  .status > .shade { position: absolute; z-index: 1; }
   .clock { font-size: 7vh; font-weight: 700; line-height: 1; }
   .date { font-size: 2.6vh; opacity: .7; margin-top: .8vh; }
   .block { margin-top: 3vh; }
-  .k { font-size: 1.9vh; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #FF4614; margin-bottom: 1vh; }
+  .k { font-size: 1.9vh; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 1vh; }
   .v { font-size: 3.2vh; font-weight: 600; line-height: 1.3; }
   .v.big { font-size: 6vh; font-weight: 800; line-height: 1; }
   .v small { font-size: 2.4vh; font-weight: 500; opacity: .7; }
   ul.focus { list-style: none; }
   ul.focus li { font-size: 2.8vh; font-weight: 600; line-height: 1.3; padding-left: 2.2vh; position: relative; margin-bottom: .5vh; }
-  ul.focus li:before { content: ""; position: absolute; left: 0; top: 1.3vh; width: 1vh; height: 1vh; border-radius: 50%; background: #FF4614; }
+  ul.focus li:before { content: ""; position: absolute; left: 0; top: 1.3vh; width: 1vh; height: 1vh; border-radius: 50%; }
   .row { display: flex; }
   .row .block { flex: 1; }
 
@@ -54,11 +58,10 @@
   .oof-row { display: flex; font-size: 2.6vh; line-height: 1.45; }
   .oof-day { width: 16vh; font-weight: 700; }
   .oof-time { opacity: .9; }
-  .oof-row.now { color: #FF4614; }
   .oof-loc { font-size: 2.1vh; opacity: .7; line-height: 1.2; margin-bottom: .4vh; }
   .oof-none { font-size: 2.6vh; opacity: .7; }
 
-  .note { margin-top: auto; padding-top: 2.4vh; border-top: 1px solid rgba(255,255,255,.15); font-size: 2.4vh; line-height: 1.35; opacity: .9; }
+  .note { margin-top: auto; padding-top: 2.4vh; border-top: 1px solid; font-size: 2.4vh; line-height: 1.35; opacity: .9; }
   .updated { font-size: 1.8vh; opacity: .5; margin-top: 1vh; }
 
   .gear {
@@ -103,11 +106,13 @@
   .btn.cancel { background: #eef2f6; color: #003057; }
   .hint { font-size: 13px; color: #6a7a8a; margin-top: 6px; }
 </style>
+<style id="theme"></style>
 </head>
 <body>
 
 <div class="board">
   <div class="status" id="status">
+    <div class="shade" id="shade"></div>
     <div class="who" id="who">Ken Bray - Visual Content</div>
     <div>
       <div class="label" id="label">Open</div>
@@ -203,13 +208,16 @@
     { id: 'full',  label: 'At Capacity',   color: '#E08A00', segs: 3, pct: '90% booked',  sub: 'New requests go into the queue. Expect longer turnaround.' },
     { id: 'over',  label: 'Overloaded',    color: '#D7263D', segs: 4, pct: '100%+ booked', sub: 'Urgent and time-sensitive items only, please. Everything else is queued.' },
     { id: 'focus', label: 'Heads Down',    color: '#6B3FA0', segs: 4, pct: 'Deadline mode', sub: 'On a deadline. Please email instead of stopping in.' },
+    { id: 'remote',label: 'Remote',        color: '#2B8A8F', segs: 0, pct: 'Working remotely', sub: 'Working remotely today. Email me and I will follow up.' },
     { id: 'away',  label: 'Out',           color: '#55606B', segs: 0, pct: 'Away',         sub: 'Out of the office or on a shoot. Email me and I will follow up.' }
   ];
 
-  var KEY = 'benny-workload-v5';
+  var KEY = 'benny-workload-v6';
+  var OLD_KEY = 'benny-workload-v5';
+  var NEW_FOCUS = 'Milestone Anniversary Videos (19 + Interviews)\nBucknell College Logistics\nClient Xmas Card';
   var DEFAULTS = {
     level: 'focus',
-    focus: 'Milestone anniversary videos (party 12/12)\n19 referral interviews to go\nFeature + podcast edits',
+    focus: NEW_FOCUS,
     queue: 18,
     next: '2026-12-14',
     note: 'Deadline mode until the Dec 12 holiday party. New work? Please email it with a due date and I will schedule it after 12/14. Teams is for quick questions only. Thanks!',
@@ -220,6 +228,10 @@
   function load() {
     try {
       var raw = window.localStorage.getItem(KEY);
+      if (!raw) {
+        var old = window.localStorage.getItem(OLD_KEY);
+        if (old) { var o = JSON.parse(old); o.focus = NEW_FOCUS; o.updated = Date.now(); raw = JSON.stringify(o); window.localStorage.setItem(KEY, raw); }
+      }
       if (raw) {
         var s = JSON.parse(raw), k;
         for (k in DEFAULTS) { if (!(k in s)) s[k] = DEFAULTS[k]; }
@@ -299,9 +311,15 @@
       var b = cal.out[i];
       if (b.e <= now) continue;
       var s = new Date(b.s), e = new Date(b.e), live = b.s <= now;
-      html += '<div class="oof-row' + (live ? ' now' : '') + '"><div class="oof-day">' + (live ? 'Now' : fmtDay(s)) +
-              '</div><div class="oof-time">' + (live ? 'Back at ' + fmtTime(e) : fmtTime(s) + ' - ' + fmtTime(e)) +
-              (b.loc ? '<div class="oof-loc">' + esc(b.loc) + '</div>' : '') + '</div></div>';
+      var when;
+      if (b.type === 'remote') { when = esc(b.loc || 'Working remotely'); }
+      else {
+        when = (live ? 'Back at ' + fmtTime(e) : fmtTime(s) + ' - ' + fmtTime(e)) +
+               (b.loc ? '<div class="oof-loc">' + esc(b.loc) + '</div>' : '');
+      }
+      var day = live ? (b.type === 'remote' ? 'Today' : 'Now') : fmtDay(s);
+      html += '<div class="oof-row' + (live ? ' now' : '') + '"><div class="oof-day">' + day +
+              '</div><div class="oof-time">' + when + '</div></div>';
       n++;
     }
     $('oof').innerHTML = html || '<div class="oof-none">Nothing scheduled</div>';
@@ -311,9 +329,12 @@
   function render() {
     var L = findLevel(state.level), sub = L.sub;
     var o = outNow();
-    if (o) {
+    if (o && o.type === 'remote') {
+      L = findLevel('remote');
+      sub = 'Working remotely today. Email me and I will follow up.';
+    } else if (o) {
       L = findLevel('away');
-      sub = (o.loc ? 'Out of the office in ' + o.loc + '.' : 'Out of the office.') +
+      sub = (o.loc ? 'Out of the office at ' + o.loc + '.' : 'Out of the office.') +
             ' Back at ' + fmtTime(new Date(o.e)) + '. Email me and I will follow up.';
     }
     $('status').style.background = L.color;
@@ -343,6 +364,22 @@
     $('clock').innerHTML = h12 + ':' + (m < 10 ? '0' : '') + m + ' <span style="font-size:3.4vh;opacity:.7">' + ap + '</span>';
     $('date').innerHTML = DAYS_L[d.getDay()] + ', ' + MONTHS_L[d.getMonth()] + ' ' + d.getDate();
     $('updated').innerHTML = 'Status updated ' + ago(state.updated);
+  }
+
+  /* Two schemes: Day (original colors) 6:00 AM - 4:00 PM, Dark 4:01 PM - 5:59 AM */
+  var THEMES = {
+    day:  { bg: '#003057', body: '#001d36', fg: '#FFFFFF', acc: '#FF4614', line: 'rgba(255,255,255,.15)', shade: 0 },
+    dark: { bg: '#0B1117', body: '#05080B', fg: '#C9D3DC', acc: '#E0582E', line: 'rgba(255,255,255,.10)', shade: 0.38 }
+  };
+  function applyTheme() {
+    var d = new Date(), mins = d.getHours() * 60 + d.getMinutes();
+    var T = (mins >= 360 && mins <= 960) ? THEMES.day : THEMES.dark;
+    $('theme').innerHTML = '.info{background:' + T.bg + ';color:' + T.fg + '}' +
+      '.k,.oof-row.now{color:' + T.acc + '}' +
+      'ul.focus li:before{background:' + T.acc + '}' +
+      '.note{border-color:' + T.line + '}' +
+      'body{background:' + T.body + '}';
+    $('shade').style.opacity = T.shade;
   }
 
   function loadCal() {
@@ -404,8 +441,10 @@
     render();
   });
 
+  applyTheme();
   render();
   loadCal();
+  setInterval(applyTheme, 60000);
   setInterval(tick, 15000);
   /* Re-check every 30 seconds so the board flips to Out (and back) right on time */
   setInterval(render, 30000);
