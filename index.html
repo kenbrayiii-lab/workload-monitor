@@ -228,12 +228,18 @@
      Everything else saved on the iPad is kept. */
   var FOCUS_REV = 4;
   var NEW_FOCUS = 'Johns Hopkins proposal photo (due Fri 12/4)\nMilestone Anniversary Interviews\nClient Xmas Card';
+  /* To push a capacity level and visitor message to the iPad: change NEW_LEVEL / NEW_NOTE and add 1 to STATUS_REV. */
+  /* BUILD must match "build" in calendar.json. When they differ, the iPad reloads itself to pick up new code. */
+  var BUILD = 'b2';
+  var STATUS_REV = 1;
+  var NEW_LEVEL = 'over';
+  var NEW_NOTE = 'Thu 12/3: CPR training all day. Back Fri 12/4, resuming normal operations. New work? Please email it with a due date and I will schedule it after 12/14. Teams is for quick questions only. Thanks!';
   var DEFAULTS = {
-    level: 'focus',
+    level: NEW_LEVEL,
     focus: NEW_FOCUS,
     queue: 18,
     next: '2026-12-14',
-    note: 'Deadline mode until the Dec 12 holiday party. New work? Please email it with a due date and I will schedule it after 12/14. Teams is for quick questions only. Thanks!',
+    note: NEW_NOTE,
     who: 'Ken Bray - Visual Content',
     updated: Date.now()
   };
@@ -248,6 +254,10 @@
       if (raw) {
         var s = JSON.parse(raw), k;
         for (k in DEFAULTS) { if (!(k in s)) s[k] = DEFAULTS[k]; }
+        if ((s.statusRev || 0) < STATUS_REV) {
+          s.level = NEW_LEVEL; s.note = NEW_NOTE; s.statusRev = STATUS_REV; s.updated = Date.now();
+          window.localStorage.setItem(KEY, JSON.stringify(s));
+        }
         if ((s.focusRev || 1) < FOCUS_REV) {
           s.focus = NEW_FOCUS; s.focusRev = FOCUS_REV; s.updated = Date.now();
           window.localStorage.setItem(KEY, JSON.stringify(s));
@@ -445,7 +455,11 @@
       x.onreadystatechange = function () {
         if (x.readyState !== 4) return;
         if (x.status >= 200 && x.status < 300) {
-          try { cal = JSON.parse(x.responseText); render(); } catch (e) {}
+          try {
+            cal = JSON.parse(x.responseText);
+            if (cal.build && cal.build !== BUILD) { window.location.reload(true); return; }
+            render();
+          } catch (e) {}
         }
       };
       x.send();
