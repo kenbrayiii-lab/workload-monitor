@@ -27,6 +27,15 @@
   }
   .who { font-size: 2.6vh; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; opacity: .85; }
   .label { font-size: 11vh; font-weight: 800; line-height: .95; letter-spacing: -.02em; }
+  /* Mood face: tinted to the workload color, expression follows the level */
+  .mood { width: 19vh; height: 19vh; margin-bottom: 3vh; -webkit-animation: bob 3.2s ease-in-out infinite; animation: bob 3.2s ease-in-out infinite; }
+  .mood svg { width: 100%; height: 100%; display: block; }
+  .mood.shake { -webkit-animation: shake .7s ease-in-out infinite; animation: shake .7s ease-in-out infinite; }
+  .mood.still { -webkit-animation: none; animation: none; }
+  @-webkit-keyframes bob { 0%,100% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-1.4vh); } }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.4vh); } }
+  @-webkit-keyframes shake { 0%,100% { -webkit-transform: rotate(0); } 25% { -webkit-transform: rotate(-4deg); } 75% { -webkit-transform: rotate(4deg); } }
+  @keyframes shake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
   .sub { font-size: 3.6vh; font-weight: 500; line-height: 1.3; margin-top: 2.5vh; opacity: .95; max-width: 90%; }
 
   .meter { display: flex; margin-bottom: 1.5vh; }
@@ -115,6 +124,7 @@
     <div class="shade" id="shade"></div>
     <div class="who" id="who">Ken Bray - Visual Content</div>
     <div>
+      <div class="mood" id="mood"></div>
       <div class="label" id="label">Open</div>
       <div class="sub" id="sub">Happy to take new requests.</div>
     </div>
@@ -214,7 +224,10 @@
 
   var KEY = 'benny-workload-v6';
   var OLD_KEY = 'benny-workload-v5';
-  var NEW_FOCUS = 'Milestone Anniversary Videos (19 + Interviews)\nBucknell College Logistics\nClient Xmas Card';
+  /* To push a new "Working on now" list to the iPad: change NEW_FOCUS and add 1 to FOCUS_REV.
+     Everything else saved on the iPad is kept. */
+  var FOCUS_REV = 3;
+  var NEW_FOCUS = 'Franklin & Marshall Logistics (emergency edit)\nMilestone Anniversary Interviews\nClient Xmas Card';
   var DEFAULTS = {
     level: 'focus',
     focus: NEW_FOCUS,
@@ -235,6 +248,10 @@
       if (raw) {
         var s = JSON.parse(raw), k;
         for (k in DEFAULTS) { if (!(k in s)) s[k] = DEFAULTS[k]; }
+        if ((s.focusRev || 1) < FOCUS_REV) {
+          s.focus = NEW_FOCUS; s.focusRev = FOCUS_REV; s.updated = Date.now();
+          window.localStorage.setItem(KEY, JSON.stringify(s));
+        }
         return s;
       }
     } catch (e) {}
@@ -326,6 +343,44 @@
     $('oof-block').style.display = 'block';
   }
 
+  /* Mood face. SMIL animations (blink, sweat drop) work on iOS 9 Safari. */
+  function tint(c, amt) {
+    var r = parseInt(c.substr(1, 2), 16), g = parseInt(c.substr(3, 2), 16), b = parseInt(c.substr(5, 2), 16);
+    r = Math.round(r + (255 - r) * amt); g = Math.round(g + (255 - g) * amt); b = Math.round(b + (255 - b) * amt);
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+  var lastMood = '';
+  function renderMood(L) {
+    if (L.id === lastMood) return;
+    lastMood = L.id;
+    var ink = '#1b1b24';
+    var blink = '<animate attributeName="ry" values="15;15;1.5;15" keyTimes="0;0.93;0.965;1" dur="4.6s" repeatCount="indefinite"/>';
+    var eyesOpen = function (dx) {
+      return '<ellipse cx="' + (68 + dx) + '" cy="84" rx="11" ry="15" fill="' + ink + '">' + blink + '</ellipse>' +
+             '<ellipse cx="' + (132 + dx) + '" cy="84" rx="11" ry="15" fill="' + ink + '">' + blink + '</ellipse>';
+    };
+    var line = function (d, w) { return '<path d="' + d + '" fill="none" stroke="' + ink + '" stroke-width="' + (w || 9) + '" stroke-linecap="round"/>'; };
+    var face, cls = '';
+    switch (L.id) {
+      case 'open':   face = eyesOpen(0) + '<path d="M54 116 Q100 176 146 116 Z" fill="' + ink + '"/>'; break;
+      case 'steady': face = eyesOpen(0) + line('M64 126 Q100 156 136 126'); break;
+      case 'full':   face = eyesOpen(0) + line('M68 136 L132 136'); break;
+      case 'over':
+        face = eyesOpen(0) + line('M62 150 Q81 132 100 146 Q119 160 138 140') +
+               '<path d="M160 52 Q170 70 160 76 Q150 70 160 52 Z" fill="#ffffff" opacity=".9">' +
+               '<animateTransform attributeName="transform" type="translate" values="0 0;0 26" dur="1.6s" repeatCount="indefinite"/>' +
+               '<animate attributeName="opacity" values=".95;0" dur="1.6s" repeatCount="indefinite"/></path>';
+        cls = 'shake'; break;
+      case 'focus':  face = line('M56 86 L82 86', 8) + line('M118 86 L144 86', 8) + line('M84 138 L116 138'); break;
+      case 'remote': face = eyesOpen(7) + line('M64 126 Q100 156 136 126'); break;
+      default:       face = line('M56 88 Q68 98 80 88', 7) + line('M120 88 Q132 98 144 88', 7) + line('M82 134 Q100 146 118 134', 7); cls = 'still'; break;
+    }
+    $('mood').className = 'mood' + (cls ? ' ' + cls : '');
+    $('mood').innerHTML = '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">' +
+      '<circle cx="100" cy="100" r="92" fill="' + tint(L.color, 0.35) + '" stroke="#ffffff" stroke-width="5"/>' +
+      '<ellipse cx="72" cy="52" rx="26" ry="14" fill="#ffffff" opacity=".22"/>' + face + '</svg>';
+  }
+
   function render() {
     var L = findLevel(state.level), sub = L.sub;
     var o = outNow();
@@ -338,6 +393,7 @@
             ' Back at ' + fmtTime(new Date(o.e)) + '. Email me and I will follow up.';
     }
     $('status').style.background = L.color;
+    renderMood(L);
     $('label').innerHTML = esc(L.label);
     $('sub').innerHTML = esc(sub);
     $('pct').innerHTML = esc(L.pct);
