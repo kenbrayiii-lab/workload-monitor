@@ -226,11 +226,11 @@
   var OLD_KEY = 'benny-workload-v5';
   /* To push a new "Working on now" list to the iPad: change NEW_FOCUS and add 1 to FOCUS_REV.
      Everything else saved on the iPad is kept. */
-  var FOCUS_REV = 4;
-  var NEW_FOCUS = 'Johns Hopkins proposal photo (due Fri 12/4)\nMilestone Anniversary Interviews\nClient Xmas Card';
+  var FOCUS_REV = 5;
+  var NEW_FOCUS = 'Milestone Anniversary Interviews\nClient Xmas Card';
   /* To push a capacity level and visitor message to the iPad: change NEW_LEVEL / NEW_NOTE and add 1 to STATUS_REV. */
   /* BUILD must match "build" in calendar.json. When they differ, the iPad reloads itself to pick up new code. */
-  var BUILD = 'b2';
+  var BUILD = 'b3';
   var STATUS_REV = 1;
   var NEW_LEVEL = 'over';
   var NEW_NOTE = 'Thu 12/3: CPR training all day. Back Fri 12/4, resuming normal operations. New work? Please email it with a due date and I will schedule it after 12/14. Teams is for quick questions only. Thanks!';
@@ -322,6 +322,18 @@
   }
 
   /* Calendar: which out-of-office block (if any) is happening now, and what's coming up */
+  /* After hours: out from 5:00 PM until 6:00 AM on weekdays, and from Friday 5:00 PM until Monday 6:00 AM. */
+  var DAY_START = 6, DAY_END = 17;
+  function afterHours() {
+    var d = new Date(), wd = d.getDay(), h = d.getHours();
+    var workday = wd >= 1 && wd <= 5;
+    if (workday && h >= DAY_START && h < DAY_END) return null;
+    var back = new Date(d.getFullYear(), d.getMonth(), d.getDate(), DAY_START, 0, 0);
+    if (h >= DAY_START) back.setDate(back.getDate() + 1);
+    while (back.getDay() === 0 || back.getDay() === 6) back.setDate(back.getDate() + 1);
+    return { e: back.getTime(), type: 'hours' };
+  }
+
   function outNow() {
     if (!cal || !cal.out) return null;
     var now = Date.now();
@@ -393,8 +405,13 @@
 
   function render() {
     var L = findLevel(state.level), sub = L.sub;
-    var o = outNow();
-    if (o && o.type === 'remote') {
+    var o = outNow() || afterHours();
+    if (o && o.type === 'hours') {
+      L = findLevel('away');
+      var bd = new Date(o.e), dd = dayDiff(bd);
+      sub = 'Out of the office for the day. Back ' + (dd === 1 ? 'tomorrow' : DAYS_L[bd.getDay()]) +
+            ' at ' + fmtTime(bd) + '. Email me and I will follow up.';
+    } else if (o && o.type === 'remote') {
       L = findLevel('remote');
       sub = 'Working remotely today. Email me and I will follow up.';
     } else if (o) {
