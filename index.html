@@ -230,7 +230,7 @@
   var NEW_FOCUS = 'Holiday Party Edits (Milestone Anniversaries)\nClient Xmas Card';
   /* To push a capacity level and visitor message to the iPad: change NEW_LEVEL / NEW_NOTE and add 1 to STATUS_REV. */
   /* BUILD must match "build" in calendar.json. When they differ, the iPad reloads itself to pick up new code. */
-  var BUILD = 'b4';
+  var BUILD = 'b5';
   var STATUS_REV = 2;
   var NEW_LEVEL = 'over';
   var NEW_NOTE = 'Holiday party edits through Dec 12. New work? Please email it with a due date and I will schedule it after 12/14. Teams is for quick questions only.';
@@ -304,6 +304,7 @@
     var h = d.getHours(), m = d.getMinutes();
     return (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m + '\u00a0' + (h >= 12 ? 'PM' : 'AM');
   }
+  function backAt(d) { return dayDiff(d) === 0 ? 'Back at ' + fmtTime(d) : 'Back ' + fmtDay(d) + ' ' + fmtTime(d); }
   function fmtDay(d) {
     var diff = dayDiff(d);
     if (diff === 0) return 'Today';
@@ -353,7 +354,7 @@
       var when;
       if (b.type === 'remote') { when = esc(b.loc || 'Working remotely'); }
       else {
-        when = (live ? 'Back at ' + fmtTime(e) : fmtTime(s) + ' - ' + fmtTime(e)) +
+        when = (live ? backAt(e) : fmtTime(s) + ' - ' + fmtTime(e)) +
                (b.loc ? '<div class="oof-loc">' + esc(b.loc) + '</div>' : '');
       }
       var day = live ? (b.type === 'remote' ? 'Today' : 'Now') : fmtDay(s);
@@ -417,7 +418,7 @@
     } else if (o) {
       L = findLevel('away');
       sub = (o.loc ? 'Out of the office at ' + o.loc + '.' : 'Out of the office.') +
-            ' Back at ' + fmtTime(new Date(o.e)) + '. Email me and I will follow up.';
+            ' ' + backAt(new Date(o.e)) + '. Email me and I will follow up.';
     }
     $('status').style.background = L.color;
     renderMood(L);
