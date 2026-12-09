@@ -8,12 +8,12 @@
  "event": "Holiday Party",
  "eventAt": 1797114600000,
  "people": "16 recipients + 1 retiree",
- "updated": 1796830440000,
+ "updated": 1796830800000,
  "stages": [
   {
    "name": "Recipient interviews",
-   "done": 17,
-   "total": 17
+   "done": 16,
+   "total": 16
   },
   {
    "name": "Referral interviews",
@@ -33,7 +33,7 @@
   {
    "name": "Party edits",
    "done": 0,
-   "active": 14,
+   "active": 16,
    "total": 16
   },
   {
@@ -56,7 +56,7 @@
  ],
  "todo": [
   {
-   "t": "Finish party edits (14 in progress, 2 to start)"
+   "t": "Finish party edits (16 in progress)"
   },
   {
    "t": "Collect 3 remaining family videos"
@@ -73,5 +73,6 @@
   {
    "t": "Produce 16 full podcast episodes"
   }
- ]
+ ],
+ "source": "OneDrive: 00 Work Related/Anniversary_Interview_Tracker.xlsx (Tracker tab, Progress section)"
 }
