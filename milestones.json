@@ -8,7 +8,7 @@
  "event": "Holiday Party",
  "eventAt": 1797114600000,
  "people": "16 recipients + 1 retiree",
- "updated": 1796821080000,
+ "updated": 1796830440000,
  "stages": [
   {
    "name": "Recipient interviews",
@@ -22,7 +22,7 @@
   },
   {
    "name": "Photo archives",
-   "done": 2,
+   "done": 9,
    "total": 16
   },
   {
@@ -62,7 +62,7 @@
    "t": "Collect 3 remaining family videos"
   },
   {
-   "t": "Gather 14 photo archives"
+   "t": "Gather 7 remaining photo archives"
   },
   {
    "t": "Build milestone presentation slides"
