@@ -8,7 +8,7 @@
  "event": "Holiday Party",
  "eventAt": 1797114600000,
  "people": "16 recipients + 1 retiree",
- "updated": 1796830920000,
+ "updated": 1796832465635,
  "stages": [
   {
    "name": "Recipient interviews",
@@ -22,12 +22,12 @@
   },
   {
    "name": "Photo archives",
-   "done": 9,
+   "done": 11,
    "total": 16
   },
   {
    "name": "Family videos received",
-   "done": 13,
+   "done": 14,
    "total": 16
   },
   {
@@ -45,7 +45,8 @@
    "name": "Custom webpage",
    "done": 0,
    "total": 1,
-   "label": "Incomplete"
+   "label": "Incomplete",
+   "active": 0
   },
   {
    "name": "Presentation slides",
@@ -58,13 +59,13 @@
    "t": "Finish party edits (16 in progress)"
   },
   {
-   "t": "Collect 3 remaining family videos"
+   "t": "Collect 2 remaining family videos"
   },
   {
-   "t": "Gather 7 remaining photo archives"
+   "t": "Gather 5 remaining photo archives"
   },
   {
-   "t": "Build milestone presentation slides"
+   "t": "Build 17 remaining presentation slides"
   },
   {
    "t": "Finish custom webpage"
