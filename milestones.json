@@ -1,8 +1,8 @@
 {
  "show": true,
  "rotate": {
-  "status": 40,
-  "milestones": 20
+  "status": 60,
+  "milestones": 300
  },
  "title": "Milestone Anniversary Videos",
  "event": "Holiday Party",
