@@ -1,0 +1,81 @@
+{
+ "show": true,
+ "rotate": {
+  "status": 40,
+  "milestones": 20
+ },
+ "title": "Milestone Anniversary Videos",
+ "event": "Holiday Party",
+ "eventAt": 1797114600000,
+ "people": "16 recipients + 1 retiree",
+ "updated": 1796817900000,
+ "stages": [
+  {
+   "name": "Recipient interviews",
+   "done": 17,
+   "total": 17
+  },
+  {
+   "name": "Referral interviews",
+   "done": 14,
+   "total": 16
+  },
+  {
+   "name": "Photo archives",
+   "done": 2,
+   "total": 16
+  },
+  {
+   "name": "Family videos received",
+   "done": 11,
+   "total": 16
+  },
+  {
+   "name": "Party edits",
+   "done": 0,
+   "active": 14,
+   "total": 16
+  },
+  {
+   "name": "Full podcast episodes",
+   "done": 0,
+   "total": 16
+  },
+  {
+   "name": "Custom webpage",
+   "done": 0,
+   "total": 1,
+   "label": "Incomplete"
+  },
+  {
+   "name": "Presentation slides",
+   "done": 0,
+   "total": 1,
+   "label": "Not started"
+  }
+ ],
+ "todo": [
+  {
+   "t": "Billy Lastinger interview on Jason Henry & Jason Birdwell",
+   "tag": "Waiting"
+  },
+  {
+   "t": "Finish party edits (14 in progress, 2 to start)"
+  },
+  {
+   "t": "Collect 5 remaining family videos"
+  },
+  {
+   "t": "Gather 14 photo archives"
+  },
+  {
+   "t": "Build milestone presentation slides"
+  },
+  {
+   "t": "Finish custom webpage"
+  },
+  {
+   "t": "Produce 16 full podcast episodes"
+  }
+ ]
+}

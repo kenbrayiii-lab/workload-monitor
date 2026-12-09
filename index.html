@@ -114,6 +114,43 @@
   .btn.save { background: #FF4614; color: #fff; }
   .btn.cancel { background: #eef2f6; color: #003057; }
   .hint { font-size: 13px; color: #6a7a8a; margin-top: 6px; }
+  /* Milestone project view: takes turns with the status board */
+  .ms { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 50; display: none; padding: 4.5vh 4vw 3.5vh; background: #003057; color: #fff; }
+  .ms.on { display: block; }
+  .ms-wrap { display: flex; flex-direction: column; height: 100%; }
+  .ms-head { display: flex; align-items: flex-end; justify-content: space-between; }
+  .ms-kicker { font-size: 2vh; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #FF4614; margin-bottom: 1vh; }
+  .ms-title { font-size: 5vh; white-space: nowrap; font-weight: 800; line-height: 1; letter-spacing: -.01em; }
+  .ms-sub { font-size: 2.4vh; opacity: .7; margin-top: 1vh; }
+  .ms-count { text-align: right; }
+  .ms-days { font-size: 8vh; font-weight: 800; line-height: .9; }
+  .ms-days small { font-size: 3vh; font-weight: 700; margin-left: .6vh; }
+  .ms-until { font-size: 2.2vh; opacity: .75; margin-top: .8vh; white-space: nowrap; }
+  .ms-overall { margin-top: 2.6vh; }
+  .ms-ov-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.2vh; }
+  .ms-ov-label { font-size: 2.2vh; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+  .ms-ov-pct { font-size: 4.6vh; font-weight: 800; }
+  .ms-track { height: 3.2vh; border-radius: 1.6vh; background: rgba(255,255,255,.14); overflow: hidden; position: relative; }
+  .ms-fill { position: absolute; top: 0; bottom: 0; left: 0; background: #FF4614; border-radius: 1.6vh; -webkit-transition: width 1.2s ease-out; transition: width 1.2s ease-out; }
+  .ms-body { display: flex; flex: 1; margin-top: 2.8vh; min-height: 0; }
+  .ms-stages { flex: 1.3; margin-right: 4vw; }
+  .ms-todo { flex: 1; border-left: 1px solid rgba(255,255,255,.15); padding-left: 3vw; }
+  .ms-h { font-size: 1.9vh; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #FF4614; margin-bottom: 1.6vh; }
+  .st { margin-bottom: 1.5vh; }
+  .st-top { display: flex; justify-content: space-between; font-size: 2.3vh; font-weight: 600; margin-bottom: .6vh; }
+  .st-n { opacity: .8; font-weight: 700; }
+  .st-n.full { color: #2BB673; opacity: 1; }
+  .st-bar { height: 1.3vh; border-radius: .65vh; background: rgba(255,255,255,.14); position: relative; overflow: hidden; }
+  .st-done, .st-act { position: absolute; top: 0; bottom: 0; }
+  .st-done { left: 0; background: #2BB673; }
+  .st-act { background: #E08A00; }
+  .ms-legend { display: flex; font-size: 1.8vh; opacity: .7; margin-top: .4vh; }
+  .ms-legend span { margin-right: 2.4vw; }
+  .dot { display: inline-block; width: 1.2vh; height: 1.2vh; border-radius: 50%; margin-right: .7vh; vertical-align: middle; }
+  .td { display: flex; font-size: 2.5vh; line-height: 1.3; margin-bottom: 1.7vh; }
+  .td-box { -webkit-flex-shrink: 0; flex-shrink: 0; width: 2.2vh; height: 2.2vh; border: .3vh solid rgba(255,255,255,.55); border-radius: 50%; margin: .4vh 1.4vh 0 0; }
+  .td-tag { display: inline-block; font-size: 1.6vh; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; background: #E08A00; color: #fff; border-radius: .6vh; padding: .3vh .8vh; margin-left: .8vh; vertical-align: .3vh; }
+  .ms-foot { display: flex; justify-content: space-between; font-size: 1.8vh; opacity: .5; margin-top: 1vh; }
 </style>
 <style id="theme"></style>
 </head>
@@ -166,6 +203,35 @@
       <div id="note">New work? Please email it with a due date so I can schedule it.</div>
       <div class="updated" id="updated"></div>
     </div>
+  </div>
+</div>
+
+<div class="ms" id="ms">
+  <div class="ms-wrap">
+    <div class="ms-head">
+      <div>
+        <div class="ms-kicker">Project progress</div>
+        <div class="ms-title" id="ms-title">Milestone Anniversary Videos</div>
+        <div class="ms-sub" id="ms-sub"></div>
+      </div>
+      <div class="ms-count" id="ms-count"></div>
+    </div>
+    <div class="ms-overall">
+      <div class="ms-ov-top"><div class="ms-ov-label">Overall progress</div><div class="ms-ov-pct" id="ms-pct">0%</div></div>
+      <div class="ms-track"><div class="ms-fill" id="ms-fill" style="width:0"></div></div>
+    </div>
+    <div class="ms-body">
+      <div class="ms-stages">
+        <div class="ms-h">Where things stand</div>
+        <div id="ms-stages"></div>
+        <div class="ms-legend"><span><i class="dot" style="background:#2BB673"></i>Done</span><span><i class="dot" style="background:#E08A00"></i>In progress</span></div>
+      </div>
+      <div class="ms-todo">
+        <div class="ms-h">Still to do</div>
+        <div id="ms-todo"></div>
+      </div>
+    </div>
+    <div class="ms-foot"><span id="ms-updated"></span><span>Ken Bray - Visual Content</span></div>
   </div>
 </div>
 
@@ -230,7 +296,7 @@
   var NEW_FOCUS = 'Holiday Party Edits: first draft audio edits in progress\nClient Xmas Card';
   /* To push a capacity level and visitor message to the iPad: change NEW_LEVEL / NEW_NOTE and add 1 to STATUS_REV. */
   /* BUILD must match "build" in calendar.json. When they differ, the iPad reloads itself to pick up new code. */
-  var BUILD = 'b9';
+  var BUILD = 'b10';
   var STATUS_REV = 2;
   var NEW_LEVEL = 'over';
   var NEW_NOTE = 'Holiday party edits through Dec 12. New work? Please email it with a due date and I will schedule it after 12/14. Teams is for quick questions only.';
@@ -462,7 +528,10 @@
       '.k,.oof-row.now{color:' + T.acc + '}' +
       'ul.focus li:before{background:' + T.acc + '}' +
       '.note{border-color:' + T.line + '}' +
-      'body{background:' + T.body + '}';
+      'body{background:' + T.body + '}' +
+      '.ms{background:' + T.bg + ';color:' + T.fg + '}' +
+      '.ms-kicker,.ms-h{color:' + T.acc + '}.ms-fill{background:' + T.acc + '}' +
+      '.ms-todo{border-color:' + T.line + '}';
     $('shade').style.opacity = T.shade;
   }
 
@@ -483,6 +552,66 @@
       x.send();
     } catch (e) {}
   }
+
+  /* Milestone project view. Data lives in milestones.json so progress can change without touching this page. */
+  var ms = null, view = 'status', viewSecs = 0;
+  function renderMs() {
+    if (!ms) return;
+    $('ms-title').innerHTML = esc(ms.title || '');
+    $('ms-sub').innerHTML = esc(ms.people || '');
+    var count = '';
+    if (ms.eventAt) {
+      var days = dayDiff(new Date(ms.eventAt)), ev = new Date(ms.eventAt);
+      var when = DAYS[ev.getDay()] + ' ' + (ev.getMonth() + 1) + '/' + ev.getDate();
+      if (days > 1) count = '<div class="ms-days">' + days + '<small>days</small></div><div class="ms-until">until the ' + esc(ms.event) + ' &middot; ' + when + '</div>';
+      else if (days === 1) count = '<div class="ms-days">Tomorrow</div><div class="ms-until">' + esc(ms.event) + ' &middot; ' + when + '</div>';
+      else if (days === 0) count = '<div class="ms-days">Today</div><div class="ms-until">' + esc(ms.event) + ' at ' + fmtTime(ev) + '</div>';
+    }
+    $('ms-count').innerHTML = count;
+    var st = ms.stages || [], html = '', sum = 0;
+    for (var i = 0; i < st.length; i++) {
+      var s = st[i], tot = s.total || 1, done = s.done || 0, act = s.active || 0;
+      var pd = Math.min(100, done / tot * 100), pa = Math.min(100 - pd, act / tot * 100);
+      sum += (done + act * 0.5) / tot;
+      var n = s.label ? esc(s.label) : (done + ' / ' + tot + (act ? ' &middot; ' + act + ' in progress' : ''));
+      html += '<div class="st"><div class="st-top"><span>' + esc(s.name) + '</span><span class="st-n' + (done >= tot ? ' full' : '') + '">' + n + '</span></div>' +
+              '<div class="st-bar"><div class="st-done" style="width:' + pd + '%"></div><div class="st-act" style="left:' + pd + '%;width:' + pa + '%"></div></div></div>';
+    }
+    $('ms-stages').innerHTML = html;
+    var pct = st.length ? Math.round(sum / st.length * 100) : 0;
+    $('ms-pct').innerHTML = pct + '%';
+    $('ms-fill').style.width = pct + '%';
+    var td = ms.todo || [], th = '';
+    for (var j = 0; j < td.length; j++) {
+      th += '<div class="td"><div class="td-box"></div><div>' + esc(td[j].t) + (td[j].tag ? '<span class="td-tag">' + esc(td[j].tag) + '</span>' : '') + '</div></div>';
+    }
+    $('ms-todo').innerHTML = th;
+    $('ms-updated').innerHTML = ms.updated ? 'Progress updated ' + fmtDay(new Date(ms.updated)).replace('Today', 'today').replace('Tomorrow', 'tomorrow') : '';
+  }
+  function showView(v) {
+    view = v; viewSecs = 0;
+    if (v === 'ms') { renderMs(); $('ms').className = 'ms on'; }
+    else { $('ms').className = 'ms'; }
+  }
+  function rotate() {
+    if (!ms || ms.show === false) { if (view !== 'status') showView('status'); return; }
+    if ($('editor').className.indexOf('open') !== -1) return;
+    var r = ms.rotate || {}, limit = view === 'ms' ? (r.milestones || 20) : (r.status || 40);
+    viewSecs++;
+    if (viewSecs >= limit) showView(view === 'ms' ? 'status' : 'ms');
+  }
+  function loadMs() {
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', 'milestones.json?t=' + Date.now(), true);
+      x.onreadystatechange = function () {
+        if (x.readyState !== 4) return;
+        if (x.status >= 200 && x.status < 300) { try { ms = JSON.parse(x.responseText); if (view === 'ms') renderMs(); } catch (e) {} }
+      };
+      x.send();
+    } catch (e) {}
+  }
+  $('ms').addEventListener('click', function () { showView('status'); });
 
   /* Editor */
   var draftLevel = state.level;
@@ -538,6 +667,9 @@
   setInterval(render, 30000);
   /* Pick up calendar changes every 5 minutes */
   setInterval(loadCal, 300000);
+  loadMs();
+  setInterval(loadMs, 300000);
+  setInterval(rotate, 1000);
 })();
 </script>
 </body>
