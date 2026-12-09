@@ -8,7 +8,7 @@
  "event": "Holiday Party",
  "eventAt": 1797114600000,
  "people": "16 recipients + 1 retiree",
- "updated": 1796817900000,
+ "updated": 1796820480000,
  "stages": [
   {
    "name": "Recipient interviews",
@@ -17,7 +17,7 @@
   },
   {
    "name": "Referral interviews",
-   "done": 14,
+   "done": 16,
    "total": 16
   },
   {
@@ -55,10 +55,6 @@
   }
  ],
  "todo": [
-  {
-   "t": "Billy Lastinger interview on Jason Henry & Jason Birdwell",
-   "tag": "Waiting"
-  },
   {
    "t": "Finish party edits (14 in progress, 2 to start)"
   },
