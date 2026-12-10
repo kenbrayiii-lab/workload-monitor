@@ -8,7 +8,7 @@
  "event": "Holiday Party",
  "eventAt": 1797114600000,
  "people": "16 recipients + 1 retiree",
- "updated": 1796922699124,
+ "updated": 1796926293847,
  "stages": [
   {
    "name": "Recipient interviews",
@@ -32,8 +32,8 @@
   },
   {
    "name": "Party edits",
-   "done": 8,
-   "active": 8,
+   "done": 9,
+   "active": 7,
    "total": 16
   },
   {
@@ -50,16 +50,16 @@
   },
   {
    "name": "Presentation slides",
-   "done": 10,
+   "done": 15,
    "total": 25
   }
  ],
  "todo": [
   {
-   "t": "Finish party edits (8 in progress)"
+   "t": "Finish party edits (7 in progress)"
   },
   {
-   "t": "Build 15 remaining presentation slides"
+   "t": "Build 10 remaining presentation slides"
   },
   {
    "t": "Finish custom webpage"
