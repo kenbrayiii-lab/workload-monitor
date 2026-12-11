@@ -8,7 +8,7 @@
  "event": "Holiday Party",
  "eventAt": 1797114600000,
  "people": "16 recipients + 1 retiree",
- "updated": 1796991096300,
+ "updated": 1796994696274,
  "stages": [
   {
    "name": "Recipient interviews",
@@ -38,7 +38,7 @@
   },
   {
    "name": "Full podcast episodes",
-   "done": 0,
+   "done": 2,
    "total": 16
   },
   {
@@ -62,7 +62,7 @@
    "t": "Finish custom webpage"
   },
   {
-   "t": "Produce 16 full podcast episodes"
+   "t": "Produce 14 full podcast episodes"
   }
  ],
  "source": "OneDrive: 00 Work Related/Anniversary_Interview_Tracker.xlsx (Tracker tab, Progress section)"
