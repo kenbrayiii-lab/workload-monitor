@@ -8,7 +8,7 @@
  "event": "Holiday Party",
  "eventAt": 1797114600000,
  "people": "16 recipients + 1 retiree",
- "updated": 1797012687644,
+ "updated": 1797016299752,
  "stages": [
   {
    "name": "Recipient interviews",
@@ -43,10 +43,9 @@
   },
   {
    "name": "Custom webpage",
-   "done": 0,
+   "done": 1,
    "total": 1,
-   "label": "98%",
-   "active": 1
+   "active": 0
   },
   {
    "name": "Presentation slides",
@@ -54,10 +53,6 @@
    "total": 25
   }
  ],
- "todo": [
-  {
-   "t": "Finish custom webpage"
-  }
- ],
+ "todo": [],
  "source": "OneDrive: 00 Work Related/Anniversary_Interview_Tracker.xlsx (Tracker tab, Progress section)"
 }
