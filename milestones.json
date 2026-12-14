@@ -1,5 +1,5 @@
 {
- "show": true,
+ "show": false,
  "rotate": {
   "status": 60,
   "milestones": 300
