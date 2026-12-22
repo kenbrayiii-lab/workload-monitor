@@ -296,7 +296,7 @@
   var NEW_FOCUS = 'CNMC Fateh logistics + phasing (due Wed)\nJefferson RFP - Ravenhill Dormitory (kickoff today)';
   /* To push a capacity level, queue count and visitor message to the iPad: change NEW_LEVEL / NEW_QUEUE / NEW_NOTE and add 1 to STATUS_REV. */
   /* BUILD must match "build" in calendar.json. When they differ, the iPad reloads itself to pick up new code. */
-  var BUILD = 'b23';
+  var BUILD = 'b24';
   var STATUS_REV = 13;
   var NEW_QUEUE = 10;
   var NEW_LEVEL = 'steady';
@@ -421,7 +421,8 @@
       var when;
       if (b.type === 'remote') { when = esc(b.loc || 'Working remotely'); }
       else {
-        when = (live ? backAt(e) : fmtTime(s) + ' - ' + fmtTime(e)) +
+        var multi = (b.e - b.s) > 20 * 3600000;
+        when = (live ? backAt(e) : (multi ? (b.thru ? 'Through ' + esc(b.thru) + ', back ' : 'Back ') + fmtDay(e) :fmtTime(s) + ' - ' + fmtTime(e))) +
                (b.loc ? '<div class="oof-loc">' + esc(b.loc) + '</div>' : '');
       }
       var day = live ? (b.type === 'remote' ? 'Today' : 'Now') : fmtDay(s);
