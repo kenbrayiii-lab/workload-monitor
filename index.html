@@ -79,7 +79,7 @@
   }
 
   /* Editor */
-  .editor { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,15,30,.92); display: none; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .editor { z-index: 60; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,15,30,.92); display: none; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .editor.open { display: block; }
   .panel { max-width: 760px; margin: 3vh auto; background: #fff; color: #102030; border-radius: 16px; padding: 24px 28px; }
   .panel h2 { font-size: 22px; margin-bottom: 14px; color: #003057; }
@@ -151,11 +151,29 @@
   .td-box { -webkit-flex-shrink: 0; flex-shrink: 0; width: 2.2vh; height: 2.2vh; border: .3vh solid rgba(255,255,255,.55); border-radius: 50%; margin: .4vh 1.4vh 0 0; }
   .td-tag { display: inline-block; font-size: 1.6vh; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; background: #E08A00; color: #fff; border-radius: .6vh; padding: .3vh .8vh; margin-left: .8vh; vertical-align: .3vh; }
   .ms-foot { display: flex; justify-content: space-between; font-size: 1.8vh; opacity: .5; margin-top: 1vh; }
+  /* Holiday season (Dec 1 - Jan 6): snowfall, string lights, snow drift */
+  .snow { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 55; pointer-events: none; overflow: hidden; display: none; }
+  .flake { position: absolute; top: 0; color: #fff; line-height: 1; text-shadow: 0 0 .6vh rgba(255,255,255,.6); will-change: transform; }
+  .xmas .snow { display: block; }
+  .lights { display: none; position: absolute; top: 0; left: 0; right: 0; height: 3.4vh; pointer-events: none; z-index: 3; }
+  .xmas .lights { display: block; }
+  .lights svg { width: 100%; height: 100%; display: block; }
+  .bulb { -webkit-animation: twinkle 2.4s ease-in-out infinite; animation: twinkle 2.4s ease-in-out infinite; }
+  @-webkit-keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  .drift { display: none; position: absolute; left: 0; right: 0; bottom: 0; height: 7vh; pointer-events: none; z-index: 0; }
+  .xmas .drift { display: block; }
+  .drift svg { width: 100%; height: 100%; display: block; }
+  .info { position: relative; }
+  .info > * { position: relative; z-index: 1; }
+  .info > .lights, .info > .drift { position: absolute; }
 </style>
 <style id="theme"></style>
+<style id="snowkf"></style>
 </head>
 <body>
 
+<div class="snow" id="snow"></div>
 <div class="board">
   <div class="status" id="status">
     <div class="shade" id="shade"></div>
@@ -175,6 +193,8 @@
   </div>
 
   <div class="info">
+    <div class="lights" id="lights"></div>
+    <div class="drift"><svg viewBox="0 0 1000 70" preserveAspectRatio="none"><path d="M0 40 C 90 18 170 30 250 34 S 420 14 520 28 S 700 40 790 22 S 930 26 1000 30 L1000 70 L0 70 Z" fill="rgba(255,255,255,.16)"/><path d="M0 52 C 120 36 220 50 330 46 S 520 32 640 44 S 860 54 1000 42 L1000 70 L0 70 Z" fill="rgba(255,255,255,.22)"/></svg></div>
     <div class="clock" id="clock">--:--</div>
     <div class="date" id="date"></div>
 
@@ -296,7 +316,7 @@
   var NEW_FOCUS = 'CNMC Fateh logistics + phasing (due Wed)';
   /* To push a capacity level, queue count and visitor message to the iPad: change NEW_LEVEL / NEW_QUEUE / NEW_NOTE and add 1 to STATUS_REV. */
   /* BUILD must match "build" in calendar.json. When they differ, the iPad reloads itself to pick up new code. */
-  var BUILD = 'b26';
+  var BUILD = 'b27';
   var STATUS_REV = 14;
   var NEW_QUEUE = 11;
   var NEW_LEVEL = 'steady';
@@ -523,9 +543,24 @@
     day:  { bg: '#003057', body: '#001d36', fg: '#FFFFFF', acc: '#FF4614', line: 'rgba(255,255,255,.15)', shade: 0 },
     dark: { bg: '#0B1117', body: '#05080B', fg: '#C9D3DC', acc: '#E0582E', line: 'rgba(255,255,255,.10)', shade: 0.38 }
   };
+  /* Holiday season: evergreen panel with cranberry accents, string lights and snowfall.
+     HOLIDAY = 'auto' runs Dec 1 - Jan 6; set to 'on' or 'off' to override. */
+  var HOLIDAY = 'auto';
+  var XMAS_THEMES = {
+    day:  { bg: '#0F3B2E', body: '#082119', fg: '#FFFFFF', acc: '#E8484B', line: 'rgba(255,255,255,.16)', shade: 0 },
+    dark: { bg: '#0A1A15', body: '#050D0A', fg: '#C9D6CF', acc: '#D9534F', line: 'rgba(255,255,255,.10)', shade: 0.38 }
+  };
+  function isHoliday(d) {
+    if (HOLIDAY === 'on') return true;
+    if (HOLIDAY === 'off') return false;
+    var m = d.getMonth(), day = d.getDate();
+    return m === 11 || (m === 0 && day <= 6);
+  }
   function applyTheme() {
     var d = new Date(), mins = d.getHours() * 60 + d.getMinutes();
-    var T = (mins >= 360 && mins <= 960) ? THEMES.day : THEMES.dark;
+    var hol = isHoliday(d), set = hol ? XMAS_THEMES : THEMES;
+    var T = (mins >= 360 && mins <= 960) ? set.day : set.dark;
+    setHoliday(hol);
     $('theme').innerHTML = '.info{background:' + T.bg + ';color:' + T.fg + '}' +
       '.k,.oof-row.now{color:' + T.acc + '}' +
       'ul.focus li:before{background:' + T.acc + '}' +
@@ -536,6 +571,63 @@
       '.ms-todo{border-color:' + T.line + '}';
     $('shade').style.opacity = T.shade;
   }
+
+  /* ---- Snowfall: flakes spawn at random intervals, each with its own size, speed and drift ---- */
+  var snowOn = false, snowTimer = null, flakes = 0, MAX_FLAKES = 34, snowKfH = 0;
+  var GLYPHS = ['\u2744', '\u2745', '\u2746', '\u2022', '\u2022'];
+  function snowKeyframes() {
+    var hgt = (window.innerHeight || 768) + 60, css = '', drifts = [-70, -30, 30, 70];
+    if (hgt === snowKfH) return;
+    snowKfH = hgt;
+    for (var i = 0; i < drifts.length; i++) {
+      var a = drifts[i], f = 'snow' + i,
+          body = '{0%{-webkit-transform:translate3d(0,-40px,0) rotate(0deg);transform:translate3d(0,-40px,0) rotate(0deg)}' +
+                 '50%{-webkit-transform:translate3d(' + a + 'px,' + Math.round(hgt / 2) + 'px,0) rotate(180deg);transform:translate3d(' + a + 'px,' + Math.round(hgt / 2) + 'px,0) rotate(180deg)}' +
+                 '100%{-webkit-transform:translate3d(' + Math.round(a / 3) + 'px,' + hgt + 'px,0) rotate(360deg);transform:translate3d(' + Math.round(a / 3) + 'px,' + hgt + 'px,0) rotate(360deg)}}';
+      css += '@-webkit-keyframes ' + f + body + '@keyframes ' + f + body;
+    }
+    $('snowkf').innerHTML = css;
+  }
+  function spawnFlake() {
+    snowTimer = null;
+    if (!snowOn) return;
+    if (flakes < MAX_FLAKES) {
+      var el = document.createElement('div'), dur = 7 + Math.random() * 8, name = 'snow' + Math.floor(Math.random() * 4);
+      el.className = 'flake';
+      el.innerHTML = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+      el.style.left = (Math.random() * 100) + '%';
+      el.style.fontSize = (1.6 + Math.random() * 2.6).toFixed(2) + 'vh';
+      el.style.opacity = (0.45 + Math.random() * 0.5).toFixed(2);
+      var anim = name + ' ' + dur.toFixed(1) + 's linear forwards';
+      el.style.webkitAnimation = anim; el.style.animation = anim;
+      $('snow').appendChild(el); flakes++;
+      var gone = false, done = function () { if (gone) return; gone = true; if (el.parentNode) el.parentNode.removeChild(el); flakes--; };
+      el.addEventListener('webkitAnimationEnd', done, false);
+      el.addEventListener('animationend', done, false);
+      setTimeout(done, dur * 1000 + 800);
+    }
+    snowTimer = setTimeout(spawnFlake, 250 + Math.random() * 1100);
+  }
+  function setHoliday(on) {
+    document.body.className = on ? 'xmas' : '';
+    if (on && !$('lights').innerHTML) buildLights();
+    if (on && !snowOn) { snowOn = true; snowKeyframes(); spawnFlake(); }
+    if (!on && snowOn) { snowOn = false; if (snowTimer) clearTimeout(snowTimer); snowTimer = null; $('snow').innerHTML = ''; flakes = 0; }
+  }
+  function buildLights() {
+    var cols = ['#E8484B', '#F2C14E', '#3FB37F', '#4AA3DF', '#F28C38'], n = 18, svg = '', path = 'M0 6';
+    for (var i = 0; i < n; i++) { var x0 = i * 1000 / n, x1 = (i + 1) * 1000 / n; path += ' Q ' + ((x0 + x1) / 2).toFixed(1) + ' 22 ' + x1.toFixed(1) + ' 6'; }
+    svg += '<path d="' + path + '" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.6"/>';
+    for (var j = 0; j < n; j++) {
+      var cx = (j + 0.5) * 1000 / n, c = cols[j % cols.length], delay = ((j * 0.37) % 2.4).toFixed(2);
+      svg += '<g class="bulb" style="-webkit-animation-delay:' + delay + 's;animation-delay:' + delay + 's">' +
+             '<rect x="' + (cx - 3).toFixed(1) + '" y="12" width="6" height="4" rx="1" fill="#6b7a72"/>' +
+             '<ellipse cx="' + cx.toFixed(1) + '" cy="23" rx="5.5" ry="8" fill="' + c + '"/>' +
+             '<ellipse cx="' + (cx - 1.6).toFixed(1) + '" cy="20" rx="1.6" ry="2.6" fill="rgba(255,255,255,.55)"/></g>';
+    }
+    $('lights').innerHTML = '<svg viewBox="0 0 1000 34" preserveAspectRatio="none">' + svg + '</svg>';
+  }
+  window.addEventListener('resize', function () { if (snowOn) snowKeyframes(); }, false);
 
   function loadCal() {
     try {
