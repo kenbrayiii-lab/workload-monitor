@@ -155,12 +155,16 @@
   .snow { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 55; pointer-events: none; overflow: hidden; display: none; }
   .flake { position: absolute; top: 0; color: #fff; line-height: 1; text-shadow: 0 0 .6vh rgba(255,255,255,.6); will-change: transform; }
   .xmas .snow { display: block; }
-  .lights { display: none; position: absolute; top: 0; left: 0; right: 0; height: 3.4vh; pointer-events: none; z-index: 3; }
+  .lights { display: none; position: absolute; top: 0; left: 0; right: 0; height: 9vh; pointer-events: none; z-index: 3; }
+  .xmas .info { padding-top: 10.5vh; }
+  .lights .wire { position: absolute; top: 0; left: 0; width: 100%; height: 3.2vh; }
+  .c9 { position: absolute; width: 3.4vh; height: 6.6vh; margin-left: -1.7vh; -webkit-transform-origin: 50% 0; transform-origin: 50% 0; }
+  .c9 svg { width: 100%; height: 100%; display: block; overflow: visible; }
   .xmas .lights { display: block; }
   .lights svg { width: 100%; height: 100%; display: block; }
-  .bulb { -webkit-animation: twinkle 2.4s ease-in-out infinite; animation: twinkle 2.4s ease-in-out infinite; }
-  @-webkit-keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-  @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  .glass { -webkit-animation: glow 3.6s ease-in-out infinite; animation: glow 3.6s ease-in-out infinite; }
+  @-webkit-keyframes glow { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+  @keyframes glow { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
   .drift { display: none; position: absolute; left: 0; right: 0; bottom: 0; height: 7vh; pointer-events: none; z-index: 0; }
   .xmas .drift { display: block; }
   .drift svg { width: 100%; height: 100%; display: block; }
@@ -312,13 +316,13 @@
   var OLD_KEY = 'benny-workload-v5';
   /* To push a new "Working on now" list to the iPad: change NEW_FOCUS and add 1 to FOCUS_REV.
      Everything else saved on the iPad is kept. */
-  var FOCUS_REV = 20;
-  var NEW_FOCUS = 'CNMC Fateh logistics + phasing (due Wed)';
+  var FOCUS_REV = 21;
+  var NEW_FOCUS = 'Built to Care newsletter (fresh start)\nLancaster Chamber event share';
   /* To push a capacity level, queue count and visitor message to the iPad: change NEW_LEVEL / NEW_QUEUE / NEW_NOTE and add 1 to STATUS_REV. */
   /* BUILD must match "build" in calendar.json. When they differ, the iPad reloads itself to pick up new code. */
-  var BUILD = 'b27';
-  var STATUS_REV = 14;
-  var NEW_QUEUE = 11;
+  var BUILD = 'b28';
+  var STATUS_REV = 15;
+  var NEW_QUEUE = 10;
   var NEW_LEVEL = 'steady';
   var NEW_NOTE = 'New work? Please email it with a due date so I can schedule it. Teams is for quick questions only. Thanks!';
   var DEFAULTS = {
@@ -492,6 +496,19 @@
       '<ellipse cx="72" cy="52" rx="26" ry="14" fill="#ffffff" opacity=".22"/>' + face + '</svg>';
   }
 
+  /* Date-based "Working on now" text. Each entry shows from its start date through its end date
+     (inclusive, local time), then the board goes back to the normal list. */
+  var FOCUS_SCHEDULE = [
+    { from: '2026-12-23', to: '2026-12-27', text: 'Holiday Cheer' },
+    { from: '2026-12-28', to: '2027-01-03', text: 'New Year, New Me' }
+  ];
+  function ymd(d) { var m = d.getMonth() + 1, x = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (x < 10 ? '0' : '') + x; }
+  function scheduledFocus(d) {
+    var k = ymd(d);
+    for (var i = 0; i < FOCUS_SCHEDULE.length; i++) { var f = FOCUS_SCHEDULE[i]; if (k >= f.from && k <= f.to) return f.text; }
+    return '';
+  }
+
   function render() {
     var L = findLevel(state.level), sub = L.sub;
     var o = outNow() || afterHours();
@@ -517,7 +534,7 @@
     var segs = $('meter').children;
     for (var i = 0; i < segs.length; i++) segs[i].className = 'seg' + (i < L.segs ? ' on' : '');
 
-    var items = String(state.focus).split('\n'), html = '', n = 0;
+    var items = String(scheduledFocus(new Date()) || state.focus).split('\n'), html = '', n = 0;
     for (var j = 0; j < items.length && n < 3; j++) {
       var t = items[j].replace(/^\s+|\s+$/g, '');
       if (t) { html += '<li>' + esc(t) + '</li>'; n++; }
@@ -614,18 +631,32 @@
     if (on && !snowOn) { snowOn = true; snowKeyframes(); spawnFlake(); }
     if (!on && snowOn) { snowOn = false; if (snowTimer) clearTimeout(snowTimer); snowTimer = null; $('snow').innerHTML = ''; flakes = 0; }
   }
+  /* 1950s C9 bulbs: big faceted cones in deep enamel colors on a dark green cord */
   function buildLights() {
-    var cols = ['#E8484B', '#F2C14E', '#3FB37F', '#4AA3DF', '#F28C38'], n = 18, svg = '', path = 'M0 6';
-    for (var i = 0; i < n; i++) { var x0 = i * 1000 / n, x1 = (i + 1) * 1000 / n; path += ' Q ' + ((x0 + x1) / 2).toFixed(1) + ' 22 ' + x1.toFixed(1) + ' 6'; }
-    svg += '<path d="' + path + '" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.6"/>';
-    for (var j = 0; j < n; j++) {
-      var cx = (j + 0.5) * 1000 / n, c = cols[j % cols.length], delay = ((j * 0.37) % 2.4).toFixed(2);
-      svg += '<g class="bulb" style="-webkit-animation-delay:' + delay + 's;animation-delay:' + delay + 's">' +
-             '<rect x="' + (cx - 3).toFixed(1) + '" y="12" width="6" height="4" rx="1" fill="#6b7a72"/>' +
-             '<ellipse cx="' + cx.toFixed(1) + '" cy="23" rx="5.5" ry="8" fill="' + c + '"/>' +
-             '<ellipse cx="' + (cx - 1.6).toFixed(1) + '" cy="20" rx="1.6" ry="2.6" fill="rgba(255,255,255,.55)"/></g>';
+    var cols = [['#D7263D', '#FF8A8A'], ['#F2A900', '#FFE08A'], ['#1E9E5A', '#8FF0B8'], ['#1F6FD1', '#9CC8FF'], ['#E8632B', '#FFBE8F']],
+        n = 9, wire = 'M0 8', html = '';
+    for (var i = 0; i < n; i++) {
+      var x0 = i * 1000 / n, x1 = (i + 1) * 1000 / n;
+      wire += ' Q ' + ((x0 + x1) / 2).toFixed(1) + ' 46 ' + x1.toFixed(1) + ' 8';
     }
-    $('lights').innerHTML = '<svg viewBox="0 0 1000 34" preserveAspectRatio="none">' + svg + '</svg>';
+    html += '<svg class="wire" viewBox="0 0 1000 32" preserveAspectRatio="none"><path d="' + wire + '" fill="none" stroke="#1d3b22" stroke-width="4" vector-effect="non-scaling-stroke"/></svg>';
+    for (var j = 0; j < n; j++) {
+      var c = cols[j % cols.length], pct = (j + 0.5) * 100 / n, tilt = (j % 2 ? 7 : -7),
+          delay = ((j * 0.9) % 3.6).toFixed(1), gid = 'g' + j;
+      html += '<div class="c9" style="left:' + pct.toFixed(2) + '%;top:1.9vh;-webkit-transform:rotate(' + tilt + 'deg);transform:rotate(' + tilt + 'deg)">' +
+        '<svg viewBox="0 0 34 66">' +
+        '<defs><radialGradient id="' + gid + '" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[0] + '"/></radialGradient>' +
+        '<radialGradient id="h' + gid + '" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="' + c[1] + '" stop-opacity=".55"/><stop offset="1" stop-color="' + c[1] + '" stop-opacity="0"/></radialGradient></defs>' +
+        '<g class="glass" style="-webkit-animation-delay:' + delay + 's;animation-delay:' + delay + 's">' +
+        '<ellipse cx="17" cy="42" rx="17" ry="22" fill="url(#h' + gid + ')"/>' +
+        '<path d="M17 62 C 9 54 7 40 9 26 L 25 26 C 27 40 25 54 17 62 Z" fill="url(#' + gid + ')"/>' +
+        '<path d="M13 30 C 12 38 12 46 15 54" stroke="rgba(255,255,255,.55)" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>' +
+        '<rect x="8" y="10" width="18" height="17" rx="2.5" fill="#24452a"/>' +
+        '<rect x="8" y="13" width="18" height="2" fill="#2f5a36"/><rect x="8" y="18" width="18" height="2" fill="#2f5a36"/><rect x="8" y="23" width="18" height="2" fill="#2f5a36"/>' +
+        '<rect x="13" y="2" width="8" height="9" rx="2" fill="#1d3b22"/>' +
+        '</svg></div>';
+    }
+    $('lights').innerHTML = html;
   }
   window.addEventListener('resize', function () { if (snowOn) snowKeyframes(); }, false);
 
