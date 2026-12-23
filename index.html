@@ -29,7 +29,7 @@
   .label { font-size: 11vh; font-weight: 800; line-height: .95; letter-spacing: -.02em; }
   /* Mood face: tinted to the workload color, expression follows the level */
   .mood { width: 19vh; height: 19vh; margin-bottom: 3vh; -webkit-animation: bob 3.2s ease-in-out infinite; animation: bob 3.2s ease-in-out infinite; }
-  .mood svg { width: 100%; height: 100%; display: block; }
+  .mood svg { width: 100%; height: 100%; display: block; overflow: visible; }
   .mood.shake { -webkit-animation: shake .7s ease-in-out infinite; animation: shake .7s ease-in-out infinite; }
   .mood.still { -webkit-animation: none; animation: none; }
   @-webkit-keyframes bob { 0%,100% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-1.4vh); } }
@@ -320,7 +320,7 @@
   var NEW_FOCUS = 'Built to Care newsletter (fresh start)\nLancaster Chamber event share';
   /* To push a capacity level, queue count and visitor message to the iPad: change NEW_LEVEL / NEW_QUEUE / NEW_NOTE and add 1 to STATUS_REV. */
   /* BUILD must match "build" in calendar.json. When they differ, the iPad reloads itself to pick up new code. */
-  var BUILD = 'b29';
+  var BUILD = 'b30';
   var STATUS_REV = 15;
   var NEW_QUEUE = 10;
   var NEW_LEVEL = 'steady';
@@ -493,7 +493,8 @@
     $('mood').className = 'mood' + (cls ? ' ' + cls : '');
     $('mood').innerHTML = '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">' +
       '<circle cx="100" cy="100" r="92" fill="' + tint(isHoliday(new Date()) ? HOLIDAY_RED : L.color, 0.35) + '" stroke="#ffffff" stroke-width="5"/>' +
-      '<ellipse cx="72" cy="52" rx="26" ry="14" fill="#ffffff" opacity=".22"/>' + face + '</svg>';
+      '<ellipse cx="72" cy="52" rx="26" ry="14" fill="#ffffff" opacity=".22"/>' + face +
+      (isHoliday(new Date()) ? SANTA_HAT : '') + '</svg>';
   }
 
   /* Date-based "Working on now" text. Each entry shows from its start date through its end date
@@ -564,6 +565,12 @@
      HOLIDAY = 'auto' runs Dec 1 - Jan 3 (back to normal Mon 1/4); the left panel turns red too; set to 'on' or 'off' to override. */
   var HOLIDAY = 'auto';
   var HOLIDAY_RED = '#B3202A';
+  /* Santa hat for the mood face (holiday season only) */
+  var SANTA_HAT =
+    '<path d="M44 40 Q 70 -26 146 -24 Q 182 -22 190 26 L 164 32 Z" fill="#D7263D" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M70 18 Q 96 -14 140 -14" stroke="#ff6b6b" stroke-width="6" fill="none" stroke-linecap="round" opacity=".6"/>' +
+    '<circle cx="190" cy="30" r="14" fill="#ffffff"/>' +
+    '<rect x="28" y="30" width="148" height="28" rx="14" fill="#ffffff" transform="rotate(-5 102 44)"/>';
   var XMAS_THEMES = {
     day:  { bg: '#0F3B2E', body: '#082119', fg: '#FFFFFF', acc: '#E8484B', line: 'rgba(255,255,255,.16)', shade: 0 },
     dark: { bg: '#0A1A15', body: '#050D0A', fg: '#C9D6CF', acc: '#D9534F', line: 'rgba(255,255,255,.10)', shade: 0.38 }
